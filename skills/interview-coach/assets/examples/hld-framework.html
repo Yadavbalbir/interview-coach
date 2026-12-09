@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The HLD round · interview-coach</title>
+<link rel="stylesheet" href="../app/lib/viz.css">
+</head>
+<body>
+<div id="viz"></div>
+<script src="../app/lib/viz.js"></script>
+<script>
+Viz.render({
+  title: "The system design round, stage by stage",
+  subtitle: "A common way to split a 45-minute round (approximate)",
+  nodes: [
+    { id: "req", kind: "box", tag: "STAGE 1", label: "Requirements", sub: "what + how well", x: 180, y: 160 },
+    { id: "est", kind: "box", tag: "STAGE 2", label: "Estimation", sub: "QPS, storage", x: 500, y: 160 },
+    { id: "api", kind: "box", tag: "STAGE 3", label: "API", sub: "endpoints", x: 820, y: 160 },
+    { id: "data", kind: "box", tag: "STAGE 4", label: "Data model", sub: "tables, keys", x: 820, y: 390 },
+    { id: "hld", kind: "box", tag: "STAGE 5", label: "High-level design", sub: "boxes + arrows", x: 500, y: 390 },
+    { id: "deep", kind: "box", tag: "STAGE 6", label: "Deep dives", sub: "1–2 parts", x: 180, y: 390 },
+    { id: "trade", kind: "note", label: "Trade-offs: say them at every stage, not only at the end", x: 500, y: 510, w: 520 }
+  ],
+  edges: [
+    { from: "req", to: "est" }, { from: "est", to: "api" }, { from: "api", to: "data" },
+    { from: "data", to: "hld" }, { from: "hld", to: "deep" }
+  ],
+  steps: [
+    { title: "Requirements", say: "Never start drawing. First ask: **what** must it do, and **how well** (scale, latency, availability).",
+      show: ["req"], focus: ["req"], badge: { req: "~5 min" },
+      points: ["\"Before designing, let me confirm the requirements.\"", "Split into functional and non-functional."] },
+    { title: "Estimation", say: "Rough numbers decide the design: reads per second, storage per year. Keep the maths simple.",
+      show: ["est"], focus: ["est"], flow: [["req", "est"]], badge: { est: "~5 min" } },
+    { title: "API", say: "List the 3–4 endpoints that matter. This pins down what the system actually does.",
+      show: ["api"], focus: ["api"], flow: [["est", "api"]], badge: { api: "~5 min" },
+      points: ["`POST /urls` → short code, `GET /{code}` → redirect"] },
+    { title: "Data model", say: "Which data, which store, which key. Pick SQL or NoSQL **because of** the access pattern.",
+      show: ["data"], focus: ["data"], flow: [["api", "data"]], badge: { data: "~5 min" } },
+    { title: "High-level design", say: "Now draw it: client, load balancer, services, cache, database, queue. Walk one request end to end.",
+      show: ["hld"], focus: ["hld"], flow: [["data", "hld"]], badge: { hld: "~10 min" } },
+    { title: "Deep dives", say: "The interviewer picks a part, or you offer one: the bottleneck, a failure, the hot path. This is where levels are decided.",
+      show: ["deep"], focus: ["deep"], flow: [["hld", "deep"]], badge: { deep: "~15 min" } },
+    { title: "The whole round", say: "Six stages, in order. Trade-offs run through all of them.",
+      show: ["trade"], flow: [["req", "est"], ["est", "api"], ["api", "data"], ["data", "hld"], ["hld", "deep"]], speed: 700,
+      ask: "The interviewer says \"Design Instagram.\" What is the very first thing you do?" }
+  ]
+});
+</script>
+</body>
+</html>

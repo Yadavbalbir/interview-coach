@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching · interview-coach</title>
+<link rel="stylesheet" href="../lib/viz.css">
+</head>
+<body>
+<div id="viz"></div>
+<script src="../lib/viz.js"></script>
+<script>
+Viz.render({
+  title: "Caching (cache-aside)",
+  subtitle: "Keep hot data in memory so the database can breathe",
+  nodes: [
+    { id: "user", kind: "client", label: "User", x: 110, y: 280 },
+    { id: "app", kind: "service", label: "App server", x: 390, y: 280 },
+    { id: "cache", kind: "cache", label: "Redis", sub: "in memory", x: 720, y: 130 },
+    { id: "db", kind: "db", label: "Database", sub: "on disk", x: 720, y: 420 }
+  ],
+  edges: [
+    { from: "user", to: "app" }, { from: "app", to: "cache" }, { from: "app", to: "db" }
+  ],
+  steps: [
+    { title: "Without a cache", say: "Every feed request goes to the database. Same popular posts, read again and again.",
+      show: ["user", "app", "db"], flow: [["user", "app", "GET /feed"], ["app", "db", "query"]], badge: { db: { text: "BUSY", tone: "warn" } } },
+    { title: "Add a cache", say: "Put **Redis** next to the app. Reading from memory is usually far faster than a disk-backed query, often under a millisecond.",
+      show: ["cache"], focus: ["cache"] },
+    { title: "Cache hit", say: "The app checks the cache first. Found it, return it. The database is not touched.",
+      focus: ["user", "app", "cache"], flow: [["user", "app"], ["app", "cache", "get"]], badge: { cache: { text: "HIT", tone: "ok" } } },
+    { title: "Cache miss", say: "Not in the cache? Read the database, then **write it into the cache** for next time.",
+      flow: [["app", "cache", "get"], ["app", "db", "query"], ["app", "cache", "set"]], badge: { cache: { text: "MISS", tone: "bad" } },
+      points: ["\"Cache-aside: read cache, on miss read DB and populate the cache.\""] },
+    { title: "Stale data", say: "Data changes. Give each key a **TTL** and delete the key when the row is updated.",
+      badge: { cache: { text: "TTL 10m", tone: "ac2" } },
+      points: ["\"On write: update DB, then invalidate the cache key.\"", "Eviction when memory is full: LRU."] },
+    { title: "Cache goes down", say: "Every request suddenly hits the database at once. That is a **cache stampede**.",
+      flow: [["app", "db"], ["app", "db"], ["app", "db"]], parallel: false, speed: 500,
+      badge: { cache: { text: "DOWN", tone: "bad" }, db: { text: "OVERLOAD", tone: "bad" } },
+      points: ["Replicate the cache, add jitter to TTLs, let one request refill a key while others wait."] },
+    { title: "Check", say: "Cache-aside: fast reads, but you must handle staleness and cache failure.",
+      ask: "Bank balance or Instagram like count: which one would you cache, and why?" }
+  ]
+});
+</script>
+</body>
+</html>

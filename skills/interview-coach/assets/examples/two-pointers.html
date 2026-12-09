@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two pointers · interview-coach</title>
+<link rel="stylesheet" href="../app/lib/viz.css">
+</head>
+<body>
+<div id="viz"></div>
+<script src="../app/lib/viz.js"></script>
+<script>
+Viz.render({
+  title: "Two pointers: pair with target sum",
+  subtitle: "Sorted array, target = 10. O(n) instead of O(n²)",
+  nodes: [
+    { id: "t", kind: "note", label: "target = 10", x: 500, y: 190 },
+    { id: "c0", kind: "cell", label: "1", sub: "0", x: 250, y: 300 },
+    { id: "c1", kind: "cell", label: "3", sub: "1", x: 350, y: 300 },
+    { id: "c2", kind: "cell", label: "4", sub: "2", x: 450, y: 300 },
+    { id: "c3", kind: "cell", label: "6", sub: "3", x: 550, y: 300 },
+    { id: "c4", kind: "cell", label: "8", sub: "4", x: 650, y: 300 },
+    { id: "c5", kind: "cell", label: "11", sub: "5", x: 750, y: 300 }
+  ],
+  pointsTitle: "Pattern to remember",
+  steps: [
+    { title: "Start at both ends", say: "i at the smallest, j at the largest. 1 + 11 = **12**, too big.",
+      focus: ["c0", "c5", "t"], badge: { c0: "i", c5: "j" } },
+    { title: "Too big → move j left", say: "The array is sorted, so only a smaller right value can help. 1 + 8 = **9**, too small.",
+      focus: ["c0", "c4", "t"], badge: { c0: "i", c4: "j" } },
+    { title: "Too small → move i right", say: "3 + 8 = **11**, too big again.",
+      focus: ["c1", "c4", "t"], badge: { c1: "i", c4: "j" } },
+    { title: "Move j left", say: "3 + 6 = **9**, too small.",
+      focus: ["c1", "c3", "t"], badge: { c1: "i", c3: "j" } },
+    { title: "Found it", say: "4 + 6 = **10**. Each step throws away one element, so at most n steps.",
+      focus: ["c2", "c3", "t"], badge: { c2: { text: "i", tone: "ok" }, c3: { text: "j", tone: "ok" } },
+      points: ["Signal: sorted array + pair/triplet condition.", "sum < target → i++; sum > target → j--.", "Time O(n), space O(1)."],
+      ask: "Would this work if the array was not sorted? What would you do instead?" }
+  ]
+});
+</script>
+</body>
+</html>

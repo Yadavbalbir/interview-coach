@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview prep · interview-coach</title>
+<style>
+:root {
+  --bg: #0b1020; --panel: #121a2e; --panel2: #18223b; --ink: #e8edf7; --muted: #8b97b3; --line: #26324f;
+  --ac: #7c9cff; --ac2: #ffd166; --ok: #3ddc97; --bad: #ff6b6b; --warn: #ffb547; --shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+[data-theme="light"] {
+  --bg: #f6f7fb; --panel: #fff; --panel2: #eef1f8; --ink: #141a2b; --muted: #5a6480; --line: #d9deea;
+  --ac: #3557e0; --ac2: #b77c00; --ok: #109a63; --bad: #d23c3c; --warn: #c76b00; --shadow: 0 8px 24px rgba(20,30,60,.08);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 15.5px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+button { font: inherit; color: inherit; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; background: var(--panel2); padding: 1px 6px; border-radius: 6px; }
+b { color: var(--ac2); }
+
+.top { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.01em; font-size: 17px; }
+.logo { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--ac), var(--ok)); display: grid; place-items: center; color: #0b1020; font-weight: 900; font-size: 15px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 13px; color: var(--muted); background: var(--panel2); }
+.chip strong { color: var(--ink); font-weight: 650; }
+.spacer { flex: 1; }
+.count { text-align: right; line-height: 1.15; }
+.count .n { font-size: 22px; font-weight: 800; color: var(--ac2); }
+.count .l { font-size: 12px; color: var(--muted); }
+.icon-btn { border: 1px solid var(--line); background: var(--panel2); border-radius: 10px; padding: 7px 12px; cursor: pointer; font-size: 13.5px; font-weight: 650; }
+.icon-btn:hover { border-color: var(--ac); }
+
+.layout { display: grid; grid-template-columns: 330px 1fr; gap: 0; min-height: calc(100vh - 62px); }
+.side { border-right: 1px solid var(--line); padding: 18px 16px 40px; background: var(--panel); }
+.main { padding: 22px 28px 60px; min-width: 0; }
+
+.prog { margin-bottom: 18px; }
+.prog-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.prog-row strong { color: var(--ink); font-size: 15px; }
+.bar { height: 9px; background: var(--panel2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ac), var(--ok)); border-radius: 99px; transition: width .6s ease; }
+
+.phase { margin: 16px 0 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.step { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; border: 1px solid transparent; background: none; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.step:hover { background: var(--panel2); }
+.step.sel { background: var(--panel2); border-color: var(--line); }
+.dot { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 900; margin-top: 1px; }
+.step.done .dot { background: var(--ok); border-color: var(--ok); color: #0b1020; }
+.step.current .dot { border-color: var(--ac); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ac) 25%, transparent); }
+.step.current .dot::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--ac); animation: pulse 1.6s infinite; }
+.step.skipped .dot { border-style: dashed; color: var(--muted); }
+@keyframes pulse { 50% { transform: scale(.6); opacity: .6; } }
+.step .t { font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.step.done .t { color: var(--muted); }
+.step .k { font-size: 11.5px; color: var(--muted); }
+.kind { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; padding: 1px 7px; border-radius: 6px; margin-right: 6px; }
+.kind.learn { background: color-mix(in srgb, var(--ac) 18%, transparent); color: var(--ac); }
+.kind.practice { background: color-mix(in srgb, var(--ac2) 20%, transparent); color: var(--ac2); }
+.kind.mock { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.kind.revise { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+
+.crumb { font-size: 12.5px; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+h1 { font-size: 30px; letter-spacing: -.02em; margin: 4px 0 8px; line-height: 1.2; }
+.status { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; vertical-align: middle; margin-left: 8px; letter-spacing: .04em; }
+.status.done { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.status.current { background: color-mix(in srgb, var(--ac) 20%, transparent); color: var(--ac); }
+.status.todo, .status.skipped { background: var(--panel2); color: var(--muted); }
+.summary { font-size: 17px; max-width: 860px; margin: 0 0 18px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
+.card-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 750; font-size: 14px; }
+.card-h a { color: var(--ac); text-decoration: none; font-size: 13.5px; font-weight: 650; }
+.card-b { padding: 14px 18px; }
+.frame { width: 100%; border: 0; display: block; background: var(--bg); height: 720px; }
+.points h3, .check h3 { margin: 0 0 8px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.points h3 { color: var(--ok); }
+.points ul { margin: 0; padding-left: 20px; }
+.points li { margin: 4px 0; }
+.check h3 { color: var(--ac2); }
+.result { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 8px; }
+.result.correct { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.result.partial { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+.result.missed { background: color-mix(in srgb, var(--bad) 20%, transparent); color: var(--bad); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.next { border: 1px dashed var(--line); border-radius: 14px; padding: 12px 16px; color: var(--muted); }
+.next strong { color: var(--ink); }
+
+.score { display: grid; grid-template-columns: 170px 1fr 48px; align-items: center; gap: 12px; margin: 8px 0; font-size: 14.5px; }
+.score .bar i { background: var(--ac); }
+.score.s1 .bar i { background: var(--bad); } .score.s2 .bar i { background: var(--warn); } .score.s3 .bar i, .score.s4 .bar i { background: var(--ok); }
+.score .note { grid-column: 2 / 4; color: var(--muted); font-size: 13px; margin-top: -6px; }
+.verdict { font-size: 20px; font-weight: 800; }
+.empty { max-width: 620px; margin: 12vh auto; text-align: center; color: var(--muted); }
+.empty h2 { color: var(--ink); }
+.warnbar { display: none; background: color-mix(in srgb, var(--bad) 18%, var(--panel)); color: var(--bad); padding: 8px 22px; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: pulse 2s infinite; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid var(--line); } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">ic</div>interview-coach</div>
+  <div class="chips" id="chips"></div>
+  <div class="spacer"></div>
+  <span class="live" title="This page reloads data.js every few seconds">live</span>
+  <div class="count" id="countdown"></div>
+  <button class="icon-btn" id="theme">Light</button>
+</header>
+<div class="warnbar" id="warn">data.js has an error. Showing the last good version. Ask Claude to fix data.js.</div>
+<div class="layout" id="layout" style="display:none">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="empty" id="empty">
+  <h2>No prep plan yet</h2>
+  <p>Open Claude and say <code>start my interview prep</code>. Claude asks a few questions, shares a roadmap, and this page fills in as you learn.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var data = null, lastJson = "", pinned = null, selected = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function md(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); }
+  function $(id) { return document.getElementById(id); }
+
+  // theme
+  var theme = "dark";
+  try { theme = localStorage.getItem("ic-theme") || "dark"; } catch (e) {}
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", theme);
+    $("theme").textContent = theme === "light" ? "Dark" : "Light";
+    var f = document.querySelector("iframe.frame");
+    if (f) f.src = f.getAttribute("data-src") + (f.getAttribute("data-src").indexOf("?") < 0 ? "?" : "&") + "embed=1&theme=" + theme;
+  }
+  $("theme").onclick = function () { theme = theme === "light" ? "dark" : "light"; try { localStorage.setItem("ic-theme", theme); } catch (e) {} applyTheme(); };
+
+  // live reload of data.js (works from file://)
+  function load() {
+    var prev = window.PREP; window.PREP = undefined;
+    var s = document.createElement("script");
+    s.src = "data.js?t=" + Date.now();
+    s.onload = function () {
+      s.remove();
+      if (!window.PREP) { window.PREP = prev; if (prev) $("warn").style.display = "block"; return; }
+      $("warn").style.display = "none";
+      var j = JSON.stringify(window.PREP);
+      if (j !== lastJson) { lastJson = j; data = window.PREP; render(); }
+    };
+    s.onerror = function () { s.remove(); window.PREP = prev; };
+    document.head.appendChild(s);
+  }
+  window.addEventListener("error", function (e) { if (e.filename && e.filename.indexOf("data.js") >= 0) $("warn").style.display = "block"; });
+
+  function allSteps() {
+    var out = [];
+    (data.roadmap || []).forEach(function (p, pi) { (p.steps || []).forEach(function (s) { out.push({ s: s, phase: p.phase, pi: pi }); }); });
+    return out;
+  }
+
+  function render() {
+    if (!data || !data.roadmap) { $("layout").style.display = "none"; $("empty").style.display = "block"; return; }
+    $("layout").style.display = "grid"; $("empty").style.display = "none";
+    var p = data.profile || {};
+    document.title = (p.interviewType ? p.interviewType + " prep" : "Interview prep") + " · interview-coach";
+    $("chips").innerHTML = [["Round", p.interviewType], ["Role", p.role], ["Level", p.level], ["Company", p.company]]
+      .filter(function (c) { return c[1]; }).map(function (c) { return '<span class="chip">' + c[0] + ": <strong>" + esc(c[1]) + "</strong></span>"; }).join("");
+
+    // countdown
+    var cd = "";
+    if (p.date) {
+      var d = new Date(p.date + "T00:00:00"), now = new Date(); now.setHours(0, 0, 0, 0);
+      var days = Math.round((d - now) / 864e5);
+      if (!isNaN(days)) cd = days > 1 ? '<div class="n">' + days + ' days</div><div class="l">to the interview</div>'
+        : days === 1 ? '<div class="n">Tomorrow</div><div class="l">final revision day</div>'
+        : days === 0 ? '<div class="n">Today</div><div class="l">you have got this</div>' : '<div class="n">Done</div><div class="l">interview date passed</div>';
+    }
+    $("countdown").innerHTML = cd;
+
+    var steps = allSteps();
+    var done = steps.filter(function (x) { return x.s.status === "done"; }).length;
+    var current = steps.filter(function (x) { return x.s.status === "current"; })[0];
+    if (!pinned) selected = current ? current.s.id : (steps[0] && steps[0].s.id);
+    else selected = pinned;
+
+    // sidebar
+    var html = '<div class="prog"><div class="prog-row"><span>Roadmap progress</span><strong>' + done + " / " + steps.length + '</strong></div><div class="bar"><i style="width:' + (steps.length ? Math.round(done * 100 / steps.length) : 0) + '%"></i></div></div>';
+    (data.roadmap || []).forEach(function (ph) {
+      var pd = (ph.steps || []).filter(function (s) { return s.status === "done"; }).length;
+      html += '<div class="phase"><span>' + esc(ph.phase) + "</span><span>" + pd + "/" + (ph.steps || []).length + "</span></div>";
+      (ph.steps || []).forEach(function (s) {
+        var st = s.status || "todo";
+        html += '<button class="step ' + st + (s.id === selected ? " sel" : "") + '" data-id="' + esc(s.id) + '"><span class="dot">' + (st === "done" ? "&#10003;" : "") + "</span><span><div class=\"t\">" + md(s.title) + "</div>" +
+          '<div class="k">' + (s.kind ? '<span class="kind ' + esc(s.kind) + '">' + esc(s.kind) + "</span>" : "") + (s.minutes ? s.minutes + " min" : "") + (s.day ? " · Day " + esc(s.day) : "") + "</div></span></button>";
+      });
+    });
+    if ((data.mocks || []).length) {
+      html += '<div class="phase"><span>Mock interviews</span><span>' + data.mocks.length + "</span></div>";
+      data.mocks.forEach(function (m) {
+        html += '<button class="step ' + (m.status === "done" ? "done" : "todo") + ("mock:" + m.id === selected ? " sel" : "") + '" data-id="mock:' + esc(m.id) + '"><span class="dot">' + (m.status === "done" ? "&#10003;" : "") + '</span><span><div class="t">' + md(m.title) + '</div><div class="k"><span class="kind mock">mock</span>' + esc(m.verdict || m.date || "") + "</div></span></button>";
+      });
+    }
+    $("side").innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll(".step"), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute("data-id");
+        pinned = current && id === current.s.id ? null : id;
+        selected = id; render(); window.scrollTo(0, 0);
+      };
+    });
+
+    // main
+    if (selected && selected.indexOf("mock:") === 0) return renderMock(selected.slice(5));
+    var x = steps.filter(function (y) { return y.s.id === selected; })[0];
+    if (!x) { $("main").innerHTML = ""; return; }
+    renderStep(x, steps);
+  }
+
+  function renderStep(x, steps) {
+    var s = x.s, st = s.status || "todo";
+    var label = { done: "DONE", current: "IN PROGRESS", todo: "UP NEXT", skipped: "SKIPPED" }[st] || st.toUpperCase();
+    var h = '<div class="crumb">' + esc(x.phase) + (s.day && !/day/i.test(x.phase) ? " · Day " + esc(s.day) : "") + (s.minutes ? " · " + s.minutes + " min" : "") + "</div>";
+    h += "<h1>" + md(s.title) + '<span class="status ' + esc(st) + '">' + label + "</span></h1>";
+    if (s.summary) h += '<p class="summary">' + md(s.summary) + "</p>";
+    if (s.visual) {
+      h += '<div class="card"><div class="card-h"><span>Visual: click Next, or use the arrow keys</span><a href="' + esc(s.visual) + '" target="_blank">Open full screen &#8599;</a></div>' +
+        '<iframe class="frame" data-src="' + esc(s.visual) + '" title="' + esc(s.title) + '"></iframe></div>';
+    }
+    var hasPts = s.points && s.points.length, hasChk = s.check && s.check.q;
+    if (hasPts || hasChk) {
+      h += '<div class="' + (hasPts && hasChk ? "grid2" : "") + '">';
+      if (hasPts) h += '<div class="card"><div class="card-b points"><h3>Say this in the interview</h3><ul>' + s.points.map(function (p) { return "<li>" + md(p) + "</li>"; }).join("") + "</ul></div></div>";
+      if (hasChk) h += '<div class="card"><div class="card-b check"><h3>Quick check</h3><div>' + md(s.check.q) + "</div>" +
+        (s.check.result ? '<span class="result ' + esc(s.check.result) + '">' + esc({ correct: "You got it", partial: "Almost", missed: "Revisit this" }[s.check.result] || s.check.result) + "</span>" : "") +
+        (s.check.note ? '<div style="margin-top:8px;color:var(--muted);font-size:14px">' + md(s.check.note) + "</div>" : "") + "</div></div>";
+      h += "</div>";
+    }
+    var idx = steps.indexOf(x), nx = steps[idx + 1];
+    if (data.next) h += '<div class="next"><strong>Next with Claude:</strong> ' + md(data.next) + "</div>";
+    else if (nx) h += '<div class="next"><strong>Up next:</strong> ' + md(nx.s.title) + "</div>";
+    $("main").innerHTML = h;
+    applyTheme();
+  }
+
+  function renderMock(id) {
+    var m = (data.mocks || []).filter(function (y) { return y.id === id; })[0];
+    if (!m) return;
+    var h = '<div class="crumb">Mock interview' + (m.date ? " · " + esc(m.date) : "") + (m.minutes ? " · " + m.minutes + " min" : "") + "</div><h1>" + md(m.title) + "</h1>";
+    if (m.verdict) h += '<p class="summary">Verdict: <span class="verdict">' + md(m.verdict) + "</span></p>";
+    if (m.scores && m.scores.length) {
+      h += '<div class="card"><div class="card-h"><span>Scorecard</span>' + (m.report ? '<a href="' + esc(m.report) + '" target="_blank">Full report &#8599;</a>' : "") + '</div><div class="card-b">';
+      m.scores.forEach(function (sc) {
+        var max = sc.max || 4, v = Math.max(0, Math.min(max, sc.score || 0));
+        h += '<div class="score s' + Math.round(v * 4 / max) + '"><span>' + esc(sc.area) + '</span><div class="bar"><i style="width:' + Math.round(v * 100 / max) + '%"></i></div><strong>' + v + "/" + max + "</strong>" +
+          (sc.note ? '<div class="note">' + md(sc.note) + "</div>" : "") + "</div>";
+      });
+      h += "</div></div>";
+    }
+    var lists = [["What went well", m.strengths, "points"], ["Fix before the real interview", m.gaps, "check"]].filter(function (l) { return l[1] && l[1].length; });
+    if (lists.length) {
+      h += '<div class="grid2">' + lists.map(function (l) {
+        return '<div class="card"><div class="card-b ' + l[2] + '"><h3>' + l[0] + "</h3><ul>" + l[1].map(function (p) { return "<li>" + md(p) + "</li>"; }).join("") + "</ul></div></div>";
+      }).join("") + "</div>";
+    }
+    $("main").innerHTML = h;
+  }
+
+  applyTheme();
+  load();
+  setInterval(load, 2500);
+})();
+</script>
+</body>
+</html>

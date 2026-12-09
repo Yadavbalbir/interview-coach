@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · interview-coach</title>
+<link rel="stylesheet" href="../lib/viz.css">
+</head>
+<body>
+<div id="viz"></div>
+<script src="../lib/viz.js"></script>
+<script>
+/* Fill in the spec. Rules: references/visuals.md. Canvas is 1000 x 560, x/y are node centres. */
+Viz.render({
+  title: "{{TITLE}}",
+  subtitle: "{{ONE LINE: why this matters in the interview}}",
+  nodes: [
+    { id: "client", kind: "client", label: "Users", x: 120, y: 280 },
+    { id: "svc", kind: "service", label: "App server", x: 500, y: 280 },
+    { id: "db", kind: "db", label: "Database", x: 860, y: 280 }
+  ],
+  edges: [
+    { from: "client", to: "svc" },
+    { from: "svc", to: "db" }
+  ],
+  steps: [
+    { title: "The problem", say: "One or two short sentences. Name the everyday example.", show: ["client", "svc"], flow: [["client", "svc", "request"]] },
+    { title: "The idea", say: "Show first, then name the term: **like this**.", show: ["db"], flow: [["client", "svc"], ["svc", "db", "query"]],
+      points: ["What to say in the interview, in one line."] },
+    { title: "Check", say: "Recap in one sentence.", ask: "One quick question to check understanding?" }
+  ]
+});
+</script>
+</body>
+</html>

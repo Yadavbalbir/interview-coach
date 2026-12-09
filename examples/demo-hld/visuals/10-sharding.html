@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharding · interview-coach</title>
+<link rel="stylesheet" href="../lib/viz.css">
+</head>
+<body>
+<div id="viz"></div>
+<script src="../lib/viz.js"></script>
+<script>
+Viz.render({
+  title: "Sharding",
+  subtitle: "When one database is not enough, split the data by key",
+  nodes: [
+    { id: "app", kind: "service", label: "App server", x: 120, y: 280 },
+    { id: "router", kind: "box", tag: "ROUTER", label: "Shard router", sub: "hash(user_id) % 3", x: 410, y: 280, w: 200 },
+    { id: "a", kind: "db", label: "Shard A", x: 780, y: 110 },
+    { id: "b", kind: "db", label: "Shard B", x: 780, y: 280 },
+    { id: "c", kind: "db", label: "Shard C", x: 780, y: 450 }
+  ],
+  edges: [
+    { from: "app", to: "router" }, { from: "router", to: "a" }, { from: "router", to: "b" }, { from: "router", to: "c" }
+  ],
+  steps: [
+    { title: "One big database", say: "All users in one database. Writes pile up and the disk fills. Read replicas do not help writes.",
+      show: ["app", "b"], flow: [["app", "b", "write"]], badge: { b: { text: "FULL", tone: "bad" } } },
+    { title: "Split by key", say: "Split users across 3 databases. A **shard key** (here `user_id`) decides where each row lives.",
+      show: ["router", "a", "c"], focus: ["router"] },
+    { title: "User 42", say: "hash(42) % 3 lands on shard B. Every read and write for user 42 goes there.",
+      flow: [["app", "router", "user 42"], ["router", "b"]], focus: ["app", "router", "b"] },
+    { title: "User 7", say: "A different user hashes to a different shard. Load spreads out.",
+      flow: [["app", "router", "user 7"], ["router", "a"]], focus: ["app", "router", "a"] },
+    { title: "Hot shard", say: "A celebrity with millions of followers lives on shard C. One shard gets hammered.",
+      badge: { c: { text: "HOT", tone: "bad" } }, flow: [["router", "c"], ["router", "c"], ["router", "c"]], speed: 600,
+      points: ["Pick a key that spreads load evenly; split or cache hot keys."] },
+    { title: "Adding a shard", say: "With `% N`, going from 3 to 4 shards moves most keys. **Consistent hashing** moves only about 1/N of them.",
+      table: { head: ["", "hash % N", "Consistent hashing"], rows: [["Add a shard", "most keys move", "~1/N of keys move"], ["Complexity", "simple", "ring + virtual nodes"]] } },
+    { title: "Check", say: "Sharding scales writes and storage, but cross-shard queries and joins get hard.",
+      ask: "You shard orders by user_id. How do you answer \"top 10 products sold today\"?" }
+  ]
+});
+</script>
+</body>
+</html>

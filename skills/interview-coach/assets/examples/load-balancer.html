@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load balancer · interview-coach</title>
+<link rel="stylesheet" href="../app/lib/viz.css">
+</head>
+<body>
+<div id="viz"></div>
+<script src="../app/lib/viz.js"></script>
+<script>
+Viz.render({
+  title: "Load balancer",
+  subtitle: "Spread traffic so no single server melts",
+  nodes: [
+    { id: "users", kind: "client", label: "Users", x: 110, y: 280 },
+    { id: "lb", kind: "lb", label: "Load balancer", x: 400, y: 280 },
+    { id: "s1", kind: "server", label: "Server 1", x: 760, y: 120 },
+    { id: "s2", kind: "server", label: "Server 2", x: 760, y: 280 },
+    { id: "s3", kind: "server", label: "Server 3", x: 760, y: 440 }
+  ],
+  edges: [
+    { from: "users", to: "lb" }, { from: "lb", to: "s1" }, { from: "lb", to: "s2" }, { from: "lb", to: "s3" }
+  ],
+  steps: [
+    { title: "The problem", say: "One server takes every request. Traffic doubles and it slows down, then falls over.",
+      show: ["users", "s1"], flow: [["users", "s1", "req"]], badge: { s1: { text: "CPU 95%", tone: "bad" } } },
+    { title: "The idea", say: "Add more identical servers, and put a **load balancer** in front to share the requests.",
+      show: ["lb", "s2", "s3"], focus: ["lb"] },
+    { title: "Round robin", say: "Request 1 to server 1, request 2 to server 2, request 3 to server 3, repeat.",
+      flow: [["users", "lb", "req 1"], ["lb", "s1"], ["users", "lb", "req 2"], ["lb", "s2"], ["users", "lb", "req 3"], ["lb", "s3"]], speed: 900,
+      points: ["Servers must be **stateless**: keep sessions in Redis or a DB, so any server can answer."] },
+    { title: "A server dies", say: "The load balancer runs **health checks**. Server 2 stops answering, so it gets no more traffic.",
+      focus: ["lb", "s1", "s3"], badge: { s2: { text: "DOWN", tone: "bad" } },
+      flow: [["users", "lb"], ["lb", "s1"], ["users", "lb"], ["lb", "s3"]], speed: 900,
+      points: ["\"Health checks every few seconds; unhealthy servers are taken out of rotation.\""] },
+    { title: "Which algorithm?", say: "Pick by the workload.",
+      table: { head: ["Algorithm", "Use when"], rows: [
+        ["Round robin", "requests cost about the same"],
+        ["Least connections", "some requests are long (uploads, websockets)"],
+        ["Hash on user or IP", "you need the same user on the same server"] ] } },
+    { title: "L4 vs L7", say: "**L4** routes by IP and port: fast, blind to content. **L7** reads HTTP: can route `/api` and `/images` differently.",
+      points: ["\"L7 at the edge for path-based routing, TLS termination there.\"", "The LB itself needs a standby (active-passive) so it is not a single point of failure."] },
+    { title: "Check", say: "Load balancer = many servers look like one, and dead ones are skipped.",
+      ask: "A user's cart disappears whenever they refresh. What did we forget?" }
+  ]
+});
+</script>
+</body>
+</html>
